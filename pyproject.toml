@@ -4,7 +4,10 @@ version = "0.1.0"
 description = "Minimal but production-shaped LangGraph + Ollama agent: memory, tools, loop guards, tracing."
 authors = ["Eric"]
 readme = "README.md"
-packages = [{ include = "agent" }]
+packages = [
+    { include = "app" },
+    { include = "agent" },  # 兼容 shim，新代码请用 app.*
+]
 
 [tool.poetry.dependencies]
 python = "^3.11"
@@ -15,6 +18,10 @@ langchain-mcp-adapters = "0.3.2"
 langgraph = "1.2.22"
 mcp = "1.30.0"
 numpy = ">=2.0,<3"
+fastapi = ">=0.115"
+uvicorn = {version = ">=0.32", extras = ["standard"]}
+pydantic-settings = ">=2.6"
+httpx = ">=0.27"  # TestClient / 可选 HTTP 客户端
 
 [tool.poetry.group.dev.dependencies]
 pytest = "^9.2.0"

@@ -1,23 +1,26 @@
 ---
-description: agent/ 与 tests/ 代码落点与导入约定
-globs: agent/**/*.py,tests/**/*.py,scripts/**/*.py
+description: app/ FastAPI 分层落点与导入约定
+globs: app/**/*.py,agent/**/*.py,tests/**/*.py,scripts/**/*.py
 alwaysApply: false
 ---
 
-# agent/ Python 落点
+# app/ FastAPI 分层落点
 
-## 当前（过渡）与目标
+| 职责 | 路径 |
+|---|---|
+| ASGI / 工厂 | `app/main.py` |
+| HTTP 路由 | `app/api/v1/` |
+| 配置 Settings | `app/core/config.py` |
+| Pydantic schema | `app/schemas/` |
+| 用例 / 服务 | `app/services/` |
+| fixture / RAG | `app/data/` |
+| LangGraph / @tool | `app/agents/` |
+| MCP | `app/mcp/` |
+| CLI | `app/cli/` |
+| 评测逻辑 | `app/eval/` |
 
-| 职责 | 当前文件（可继续改） | 目标包（新文件优先） |
-|---|---|---|
-| 组图 / middleware | `agent/graph.py` | `agent/core/` |
-| 本地工具注册 | `agent/tools.py` | `agent/tools/` |
-| MCP | `mcp_*.py` | `agent/mcp/` |
-| RAG | `rag.py` + `rag_data/` | `agent/rag/` |
-| 评测 | `eval.py` / `eval_run.py` | `agent/eval/` |
-| CLI 入口 | `*_demo.py` / `demo.py` | `agent/cli/` |
-
-- **新功能**：优先放进目标包；若包尚未拆分，可暂放现文件但**不要**再平铺无关新文件到 `agent/` 根上超过「一职责一模块」。
-- **导入**：外部入口保持 `python -m agent.demo` 等可用；拆包时用 `__init__.py` 再导出，避免打断文档里的命令。
-- **测试**：`tests/test_<area>.py` 与职责对齐；假模型放 `tests/fakes.py`。
+- **新功能只进 `app/`**；`agent/` 仅 shim（`from app… import`），禁止新增业务实现。
+- **依赖方向**：`api → services → agents|data|mcp`；`cli` 同理；勿让 `data` 依赖 `api`。
+- **导入**：优先 `from app.…`；文档命令优先 `python -m app.cli.demo` / `uvicorn app.main:app`。
+- **测试**：`tests/test_<area>.py`；假模型 `tests/fakes.py`。
 - **提交前**：`poetry run python scripts/check_layout.py`。

@@ -1,6 +1,6 @@
 # 什么是 RAG？它和 Tool / Agent / MCP 什么关系？
 
-> 本文是**本仓库的对照说明**。实现落点：[`agent/rag.py`](../agent/rag.py) · [`agent/rag_data/`](../agent/rag_data/) · [`agent/rag_demo.py`](../agent/rag_demo.py)。  
+> 本文是**本仓库的对照说明**。实现落点：[`app/data/rag/store.py`](../app/data/rag/store.py) · [`app/data/rag/corpus/`](../app/data/rag/corpus/) · [`app/cli/rag_demo.py`](../app/cli/rag_demo.py)。  
 > 相关：[tools.md](./tools.md) · [mcp.md](./mcp.md) · [消息协议.md](./消息协议.md)。
 
 ---
@@ -22,7 +22,7 @@
 采用 **检索当 Tool**（不是固定「先检索再生成」流水线）：
 
 ```text
-语料 agent/rag_data/*.md
+语料 app/data/rag/corpus/*.md
   → 空行切块 + metadata(chunk_id, source)
   → Embedding（默认词法 / 可选 Ollama nomic-embed-text）
   → InMemoryVectorStore
@@ -48,7 +48,7 @@ RAG_PERSIST_PATH=./rag_store poetry run python -m agent.rag_demo
 poetry run pytest tests/test_rag.py -q
 ```
 
-`import agent.graph` / `build_agent` 会侧效加载 `agent.rag`，默认注册词法版 `retrieve_policy`（纯内存）。
+`import app.agents.graph` / `build_agent` 会侧效加载 `app.data.rag.store`，默认注册词法版 `retrieve_policy`（纯内存）。
 
 ### 2.1b 持久化取舍
 
@@ -66,10 +66,10 @@ poetry run pytest tests/test_rag.py -q
 |---|---|---|
 | 查找方式 | 向量相似（语义/词法） | 主题键精确匹配 |
 | 进程 | 与 Agent 同进程 | 独立 MCP Server |
-| 文案 | `rag_data/*.md` 长文切块 | [`policy_snippets.py`](../agent/policy_snippets.py) 短摘要 |
+| 文案 | `app/data/rag/corpus/*.md` 长文切块 | [`app/data/policy.py`](../app/data/policy.py) 短摘要 |
 | 用途 | 教 Agentic RAG | 教 MCP 发现/跨进程 |
 
-**同一套政策事实**：改退款/配送/质保时，先改 `policy_snippets` 与对应 `rag_data` 文件，避免两套真相。二者演示目的不同，可同仓并存。
+**同一套政策事实**：改退款/配送/质保时，先改 `app.data.policy` 与对应 corpus 文件，避免两套真相。二者演示目的不同，可同仓并存。
 
 ---
 
@@ -117,9 +117,9 @@ poetry run pytest tests/test_rag.py -q
 
 | 主题 | 路径 |
 |---|---|
-| 切块 / 建库 / 注册工具 | [`agent/rag.py`](../agent/rag.py) |
-| 语料 | [`agent/rag_data/`](../agent/rag_data/) |
-| 交互演示 | [`agent/rag_demo.py`](../agent/rag_demo.py) |
+| 切块 / 建库 / 注册工具 | [`app/data/rag/store.py`](../app/data/rag/store.py) |
+| 语料 | [`app/data/rag/corpus/`](../app/data/rag/corpus/) |
+| 交互演示 | [`app/cli/rag_demo.py`](../app/cli/rag_demo.py) |
 | 单测 | [`tests/test_rag.py`](../tests/test_rag.py) |
 
 ---
@@ -129,4 +129,4 @@ poetry run pytest tests/test_rag.py -q
 - [src: docs.langchain.com LangGraph Agentic RAG] 检索作 tool  
 - [src: langchain OllamaEmbeddings + InMemoryVectorStore] 官方索引/检索示例  
 - [src: langchain_core.tools.retriever.create_retriever_tool] 包装为 BaseTool  
-- [src: 本仓] `agent/rag.py` · `rag_data/` · `rag_demo.py` · `tests/test_rag.py`
+- [src: 本仓] `app/data/rag/` · `app/cli/rag_demo.py` · `tests/test_rag.py`

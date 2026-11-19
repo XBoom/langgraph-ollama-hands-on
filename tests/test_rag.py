@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import pytest
 
-from agent.rag import (
+from app.data.rag.store import (
     LexicalBagEmbedding,
     build_vectorstore,
     ensure_rag_registered,
     load_corpus,
     make_retrieve_tool,
 )
-from agent.tools import get_tools
+from app.agents.tools import get_tools
 
 
 def test_load_corpus_has_policy_chunks():
@@ -44,7 +44,7 @@ def test_ensure_rag_registered_in_get_tools():
 
 
 def test_vectorstore_persist_roundtrip(tmp_path):
-    from agent.rag import LexicalBagEmbedding, build_vectorstore
+    from app.data.rag.store import LexicalBagEmbedding, build_vectorstore
 
     emb = LexicalBagEmbedding()
     path = tmp_path / "store.json"
@@ -58,7 +58,7 @@ def test_vectorstore_persist_roundtrip(tmp_path):
 
 def test_rag_corpus_mentions_shared_snippet_facts():
     """rag_data 长文须覆盖 policy_snippets 里的关键事实（避免两套真相）。"""
-    from agent.policy_snippets import POLICY_BY_TOPIC
+    from app.data.policy import POLICY_BY_TOPIC
 
     blob = "\n".join(d.page_content for d in load_corpus())
     assert "7 天" in blob and "退款" in blob

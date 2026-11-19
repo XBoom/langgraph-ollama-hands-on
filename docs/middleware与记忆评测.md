@@ -1,7 +1,7 @@
 # Middleware、记忆与评测
 
 > 本仓库对照说明。Tool / MCP / RAG 见同目录其它文档。  
-> 代码锚点：[`agent/graph.py`](../agent/graph.py) · [`agent/demo.py`](../agent/demo.py) · [`agent/eval.py`](../agent/eval.py) · [`agent/eval_run.py`](../agent/eval_run.py)
+> 代码锚点：[`app/agents/graph.py`](../app/agents/graph.py) · [`app/cli/demo.py`](../app/cli/demo.py) · [`app/eval/cases.py`](../app/eval/cases.py) · [`app/cli/eval_run.py`](../app/cli/eval_run.py)
 
 ---
 
@@ -45,7 +45,7 @@
 
 ## 4. 评测闭环
 
-[`eval.py`](../agent/eval.py) 两层：
+[`cases.py`](../app/eval/cases.py) 两层：
 
 1. **确定性**：是否调对工具、参数（空白归一化）、答案是否含关键字。  
 2. **LLM-judge（可选）**：开放性打分；与确定性分开，避免主观噪声掩盖功能回归。

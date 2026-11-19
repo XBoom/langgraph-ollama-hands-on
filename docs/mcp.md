@@ -85,7 +85,7 @@ MCP 把契约抽成一层：Server 只实现 MCP；Host 只实现 MCP Client。�
 | 两个 Weather MCP Server 是不是还要配两个地址？ | **要。** Host 配置里仍是两条（两个 stdio/两个 MCP URL）。省的是「为每个域名写一套 SDK」，不是「只留一个域名」。 |
 | 能不能对外只暴露一个入口？ | 可以再加一层 **聚合网关 MCP Server**（一个地址，背后转发多家 API）；那是部署选择，不是协议自带「全球单域名」。 |
 
-对照本仓：`mcp_client` 里配的是「用哪个解释器跑 `mcp_server.py`」（一条 Server 配置），不是气象局的域名——演示 Server 不打外网；`lookup_docs` 返回的是 [`policy_snippets.py`](../agent/policy_snippets.py) 短摘要（与 `rag_data` 事实对齐，查找方式仍是键值而非向量）。
+对照本仓：`mcp_client` 里配的是「用哪个解释器跑 `mcp_server.py`」（一条 Server 配置），不是气象局的域名——演示 Server 不打外网；`lookup_docs` 返回的是 [`app/data/policy.py`](../app/data/policy.py) 短摘要（与 `app/data/rag/corpus` 事实对齐，查找方式仍是键值而非向量）。
 
 ### 3.3 「不用一个一个配置」到底省了什么？
 
@@ -134,7 +134,7 @@ MCP 把契约抽成一层：Server 只实现 MCP；Host 只实现 MCP Client。�
 | 角色 | 本仓 |
 |---|---|
 | 政策 Server | `mcp_server.py` → `lookup_docs` |
-| 天气 Server | `mcp_weather_server.py` → `get_weather`（数据：`weather_fixture.py`） |
+| 天气 Server | `app/mcp/server_weather.py` → `get_weather`（数据：`app.data.weather`） |
 | Host | `mcp_client.discover_mcp_tools("docs", "weather")` · `mcp_demo` |
 
 `mcp_demo` 连 **两个** Server；本地去掉进程内 `get_weather`，避免与 MCP 工具同名。默认 `demo` / 单测仍可用进程内 `get_weather`（同源 fixture），不必起 MCP。
@@ -171,7 +171,7 @@ MCP：     模型 --tool_calls--> ToolNode --适配器--> MCP Client --tools/cal
 | MCP | **Host ↔ 外部 Server** | 列出远程工具、代为执行、拿回结果 |
 | LangGraph ToolNode | **图内执行器** | 不管工具来自本地还是 MCP，按 `name` 调到对应 `BaseTool` |
 
-本仓 [`mcp_demo.py`](../agent/mcp_demo.py) 写得很直白：
+本仓 [`mcp_demo.py`](../app/cli/mcp_demo.py) 写得很直白：
 
 > Function Calling 是模型请求调用工具的机制；MCP 是让 Agent 发现/调用「跑在另一进程里的工具」的协议。二者可组合。
 
@@ -190,7 +190,7 @@ Client → Server：列出当前可用工具（可分页）。每项至少含：
 - `description`：给人/模型看何时用  
 - `inputSchema`：参数 JSON Schema  
 
-本仓：[`discover_mcp_tools`](../agent/mcp_client.py) 用 `MultiServerMCPClient(...).get_tools()`；适配器在内部完成 list，并把结果**转成 LangChain `BaseTool`**，这样就能塞进 `create_agent(tools=...)`。
+本仓：[`discover_mcp_tools`](../app/mcp/client.py) 用 `MultiServerMCPClient(...).get_tools()`；适配器在内部完成 list，并把结果**转成 LangChain `BaseTool`**，这样就能塞进 `create_agent(tools=...)`。
 
 ### 7.2 调用：`tools/call`
 
@@ -205,11 +205,11 @@ Server 返回 **content 块列表**（常见 `{"type":"text","text":"..."}`）�
 
 MCP 可跑在多种传输上（stdio、HTTP/SSE 等）。本仓演示选 **stdio**：
 
-1. Client 用当前解释器拉起 `agent/mcp_server.py`。  
+1. Client 用当前解释器拉起 `app/mcp/server_docs.py`。  
 2. 父子进程用标准输入/输出交换 JSON-RPC。  
 3. 无需另起端口；关掉 Agent 侧连接，server 进程随之结束（典型本地开发形态）。
 
-[`mcp_server.py`](../agent/mcp_server.py) 入口：`mcp.run(transport="stdio")`。  
+[`server_docs.py`](../app/mcp/server_docs.py) 入口：`mcp.run(transport="stdio")`。  
 生产常见再加远程 HTTP MCP；**协议语义（list/call）不变，变的是管道**。
 
 ```text
@@ -263,9 +263,9 @@ get_tools()           →  list[BaseTool]   # 本地注册表
 
 | 原理点 | 本仓落点 |
 |---|---|
-| MCP Server 暴露工具 | [`agent/mcp_server.py`](../agent/mcp_server.py) FastMCP + `@mcp.tool()` |
-| Client 发现 + 适配为 BaseTool | [`agent/mcp_client.py`](../agent/mcp_client.py) `MultiServerMCPClient` |
-| 与本地工具同图 | [`agent/mcp_demo.py`](../agent/mcp_demo.py) `[*get_tools(), *remote_tools]` |
+| MCP Server 暴露工具 | [`app/mcp/server_docs.py`](../agent/mcp_server.py) FastMCP + `@mcp.tool()` |
+| Client 发现 + 适配为 BaseTool | [`app/mcp/client.py`](../app/mcp/client.py) `MultiServerMCPClient` |
+| 与本地工具同图 | [`app/cli/mcp_demo.py`](../app/cli/mcp_demo.py) `[*get_tools(), *remote_tools]` |
 | 发现 / async 执行断言 | [`tests/test_mcp.py`](../tests/test_mcp.py) |
 
 先跑：

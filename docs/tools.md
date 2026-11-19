@@ -4,7 +4,7 @@
 > 协议细节（`tool_calls` ↔ `ToolMessage`）见 [消息协议.md](./消息协议.md)。  
 > 跨进程工具发现/调用见 [mcp.md](./mcp.md)。
 
-对齐版本：langchain-core 1.8.x / langchain `create_agent`（本仓封装在 [`agent/graph.py`](../agent/graph.py)）。
+对齐版本：langchain-core 1.8.x / langchain `create_agent`（本仓封装在 [`app/agents/graph.py`](../app/agents/graph.py)）。
 
 ---
 
@@ -66,7 +66,7 @@ Tool 把「外部动作」标准化成：
 - **model 节点**：把当前 `messages`（通常已带 system）发给 LLM；若响应含 `tool_calls`，图走向 tools。  
 - **tools 节点**：预置 `ToolNode`（或等价逻辑）：对每条 `tool_call` 按 `name` 查表执行，把返回值写成 `ToolMessage`，`tool_call_id` 必须对齐调用方的 `id`。
 
-本仓流式观察节点名：`demo` 里 `stream_mode="updates"` 打印的是 `model` / `tools`（见 [`agent/demo.py`](../agent/demo.py)）。
+本仓流式观察节点名：`demo` 里 `stream_mode="updates"` 打印的是 `model` / `tools`（见 [`app/cli/demo.py`](../app/cli/demo.py)）。
 
 ### 3.2 挂载发生在建图时
 
@@ -79,7 +79,7 @@ create_agent(model=llm, tools=tool_list, system_prompt=...)
 1. **给模型绑定能力清单**（bind tools / 等价机制）：推理时能看到有哪些 name、参数长什么样。  
 2. **给 ToolNode 注册实现表**：运行时才能把 `name` 映射到真函数。
 
-只写进 prompt 文字、却不传 `tools=`，模型可能「口头想调」，图侧没有执行器；只传实现、模型却未绑定 Schema，则经常调不起来或乱填参。两边要一致。本仓 [`build_agent`](../agent/graph.py) 用同一份 `tool_list` 既交给 `create_agent`，也喂给 `compose_system_prompt`（额外自然语言清单，是提示增强，**不能替代** Schema 绑定）。
+只写进 prompt 文字、却不传 `tools=`，模型可能「口头想调」，图侧没有执行器；只传实现、模型却未绑定 Schema，则经常调不起来或乱填参。两边要一致。本仓 [`build_agent`](../app/agents/graph.py) 用同一份 `tool_list` 既交给 `create_agent`，也喂给 `compose_system_prompt`（额外自然语言清单，是提示增强，**不能替代** Schema 绑定）。
 
 ### 3.3 状态怎么长
 
@@ -237,7 +237,7 @@ calculator.args_schema.model_json_schema()
 | 建图时传入 tools | `build_agent` → `create_agent(..., tools=tool_list)` |
 | Schema → 模型 | `bind_tools` → `convert_to_openai_tool` → 请求字段 `tools` |
 | 模型↔工具环 | `demo` stream 的 `model` / `tools`；看 `tool_calls` 而非旧 `function_call` |
-| Tool 定义 | `agent/tools.py`（`@tool` → `BaseTool`） |
+| Tool 定义 | `app/agents/tools.py`（`@tool` → `BaseTool`） |
 | 消息契约 | [消息协议.md](./消息协议.md) §4 |
 | 假模型如何发 `tool_calls` | `tests/fakes.py` |
 
@@ -251,4 +251,4 @@ calculator.args_schema.model_json_schema()
 - [src: create_agent reference] model 有 `tool_calls` → tools 节点 → `ToolMessage` → 再调 model，直到无 `tool_calls`  
 - [src: langchain_ollama ChatOllama.bind_tools] `convert_to_openai_tool` 写入请求 `tools`  
 - [src: LangGraph ToolNode / workflows-agents] 手写图时的执行积木  
-- [src: 本仓] `agent/graph.py` · `agent/demo.py` · `agent/tools.py`；traces 跳过 `FunctionMessage`
+- [src: 本仓] `agent/graph.py` · `agent/demo.py` · `app/agents/tools.py`；traces 跳过 `FunctionMessage`

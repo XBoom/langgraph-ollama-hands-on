@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from agent.mcp_client import discover_mcp_tools, discover_mcp_tools_sync
+from app.mcp.client import discover_mcp_tools, discover_mcp_tools_sync
 
 
 def test_mcp_server_discovery():
@@ -16,7 +16,7 @@ def test_mcp_server_discovery():
 
 def test_weather_mcp_server_discovery_and_fixture_align():
     """共享 Weather MCP：与本地 weather_fixture 同源。"""
-    from agent.weather_fixture import lookup_weather
+    from app.data.weather import lookup_weather
 
     tools = discover_mcp_tools_sync("weather")
     names = {t.name for t in tools}
@@ -56,7 +56,7 @@ def test_mcp_tool_execution():
 
 
 def test_mcp_policy_aligned_with_snippets():
-    from agent.policy_snippets import POLICY_BY_TOPIC
+    from app.data.policy import POLICY_BY_TOPIC
 
     tools = discover_mcp_tools_sync("docs")
     lookup = next(t for t in tools if t.name == "lookup_docs")
