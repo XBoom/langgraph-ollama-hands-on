@@ -1,0 +1,17 @@
+---
+description: langgraph-ollama-hands-on 全局约定（学习仓骨架）
+alwaysApply: true
+---
+
+# Hands-on Agent 全局规则
+
+你在本仓库改代码时必须遵守：
+
+1. **先读** `AGENTS.md` 与 `docs/项目结构与AI约定.md`；有待办先看 `docs/待办.md`。
+2. **Git Flow**：从 `develop` 拉 `feature/<name>`；合回 `develop` 用 `--no-ff`。**禁止** `git push`（用户手动推送）。
+3. **小步**：一次只做一个知识点切片；改完跑 `poetry run python -m pytest -m 'not integration' -q`。
+4. **文档对照**：行为变更同步更新对应 `docs/*.md` 锚点与必要时 README；对照文档不灌水、不独立成「无代码说明书」。
+5. **单一真相**：天气 → `weather_fixture`；政策摘要 → `policy_snippets`；长文 → `rag_data/`。禁止再复制一份 dict。
+6. **安全**：工具侧禁止对用户输入 `eval`/`exec`；calculator 保持 ast 白名单。
+7. **布局**：新模块按目标包落点（tools / mcp / rag / eval / cli）；不要在仓库根目录新增业务 Python 文件。
+8. 改完更新 `docs/待办.md` 相关行状态（若命中条目）。
