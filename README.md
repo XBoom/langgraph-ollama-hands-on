@@ -5,8 +5,9 @@
 > 版本：langgraph **1.2.22** / langchain **1.5.0** / langchain-core 1.8.1 / langchain-ollama 1.1.0 /
 > langchain-mcp-adapters / numpy / Python 3.12.x（签名核对 2026-11-17；RAG/P2 于 2026-11-19）
 
-**分支约定**：WorkSpace `AGENTS.md` Git Flow + skill `git-flow`。  
-**对照文档**：[docs/](./docs/)（消息协议 / tools / MCP / RAG / middleware·记忆·评测 / [待办](./docs/待办.md)）。
+**分支约定**：WorkSpace `AGENTS.md` Git Flow + skill `git-flow`；**本仓**另见根目录 [AGENTS.md](./AGENTS.md)（AI 落点与禁 push）。  
+**对照文档**：[docs/](./docs/)（含 [项目结构与AI约定](./docs/项目结构与AI约定.md) / [待办](./docs/待办.md)）。  
+**布局门禁**：`poetry run python scripts/check_layout.py`
 
 ---
 
@@ -57,7 +58,8 @@ rag_store/     # gitignore（可选向量 JSON）
 
 ```bash
 poetry install
-poetry run python -m pytest -m 'not integration' -q   # 29 用例 + 2 integration（以 collect 为准）
+poetry run python scripts/check_layout.py
+poetry run python -m pytest -m 'not integration' -q   # 29 unit + 2 integration = 31 collect
 poetry run python -m agent.demo --thread demo
 poetry run python -m agent.mcp_demo                   # docs + weather MCP
 poetry run python -m agent.rag_demo
