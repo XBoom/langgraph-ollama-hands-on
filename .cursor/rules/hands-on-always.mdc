@@ -13,5 +13,5 @@ alwaysApply: true
 4. **文档对照**：行为变更同步更新对应 `docs/*.md` 锚点与必要时 README。
 5. **单一真相**：天气 → `app.data.weather`；政策摘要 → `app.data.policy`；长文 → `app/data/rag/corpus/`。禁止再复制一份 dict。
 6. **安全**：工具侧禁止对用户输入 `eval`/`exec`；calculator 保持 ast 白名单。
-7. **布局**：业务只进 `app/`（api/core/schemas/services/data/agents/mcp/cli/eval）；`agent/` 仅兼容转发；仓库根不新增业务 Python。
+7. **布局**：业务只进 `app/`（api/core/schemas/services/data/models/agents/mcp/cli/eval）；`agent/` 仅兼容转发；`projects/` 是第三方历史快照（勿加主线业务）；仓库根不新增业务 Python。
 8. 改完更新 `docs/待办.md` 相关行状态（若命中条目）。

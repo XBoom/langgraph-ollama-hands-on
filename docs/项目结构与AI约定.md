@@ -27,25 +27,29 @@ langgraph-ollama-hands-on/
 ├── .cursor/rules/
 ├── scripts/check_layout.py
 ├── app/                         # ★ 唯一业务包
-│   ├── main.py                  # FastAPI 工厂 / ASGI 入口
+│   ├── main.py                  # FastAPI 工厂 / ASGI 入口（同时挂 /mcp）
 │   ├── api/                     # 路由层（HTTP）
 │   │   ├── deps.py
-│   │   └── v1/                  # health / chat …
+│   │   └── v1/                  # health / chat / shopping_lists …
 │   ├── core/                    # 配置、跨层基础设施
 │   │   └── config.py            # Settings（pydantic-settings）
 │   ├── schemas/                 # 请求/响应 Pydantic 模型
-│   ├── services/                # 服务层（编排 Agent / 用例）
-│   ├── data/                    # 数据层（fixture / 语料 / RAG store）
+│   ├── services/                # 服务层（编排 Agent / 用例 / shopping 业务）
+│   ├── models/                  # SQLAlchemy 2.0 ORM 模型（表结构）
+│   ├── data/                    # 数据层（db.py 基础设施 / fixture / 语料 / RAG store）
+│   │   ├── db.py                # async engine + sessionmaker + Base + get_db
 │   │   ├── weather.py
 │   │   ├── policy.py
 │   │   └── rag/corpus/
 │   ├── agents/                  # LangGraph 图 + 本地 @tool
-│   ├── mcp/                     # MCP client + stdio servers
+│   ├── mcp/                     # MCP client + stdio servers + expose.py（自曝 MCP）
 │   ├── cli/                     # 人机入口（demo / mcp / rag / eval）
 │   └── eval/                    # 黄金集与 runner 逻辑
 ├── agent/                       # 仅兼容 shim → 转发到 app.*（勿长业务）
+├── projects/                    # 第三方子树快照（git subtree），门禁显式豁免
 ├── docs/
 ├── tests/
+├── data/                        # 运行时 SQLite（shopping.db），gitignore
 ├── traces/                      # gitignore
 └── rag_store/                   # gitignore
 ```
@@ -53,9 +57,10 @@ langgraph-ollama-hands-on/
 ### 职责边界（依赖方向）
 
 ```text
-api → services → agents / data / mcp
+api → services → agents / data / mcp / models
 cli → services / agents / mcp / data / eval
 schemas ← api / services
+models ← data.db.Base（只放表结构，不写业务）
 core ← 各层（配置）
 ```
 
@@ -64,11 +69,13 @@ core ← 各层（配置）
 | api | 路由、依赖注入、HTTP 状态码 | 直接拼 LangGraph、复制 fixture |
 | services | 用例编排、调 agent/data | 定义 FastAPI Router |
 | agents | create_agent、middleware、@tool | 起 HTTP、复制政策长文 |
-| data | fixture、语料、向量库 | 暴露 HTTP、藏业务编排 |
-| mcp | list/call、stdio server | 第二套天气/政策真相 |
+| data | fixture、语料、向量库、engine/Base | 暴露 HTTP、藏业务编排 |
+| models | 表结构（SQLAlchemy 2.0） | 写业务逻辑、直接碰 HTTP |
+| mcp | list/call、stdio server、自曝 MCP | 第二套天气/政策真相 |
 | eval | 断言与黄金集 | 顺便大改默认 graph 行为 |
 | cli | 人机入口 | 藏业务逻辑（下沉到 services/agents） |
 | agent/ | **仅**兼容 re-export | 新增真实实现 |
+| projects/ | 第三方历史快照 | 往里加主线业务 |
 
 ---
 

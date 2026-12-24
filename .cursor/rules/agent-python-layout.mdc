@@ -13,14 +13,16 @@ alwaysApply: false
 | 配置 Settings | `app/core/config.py` |
 | Pydantic schema | `app/schemas/` |
 | 用例 / 服务 | `app/services/` |
-| fixture / RAG | `app/data/` |
+| ORM 表结构 | `app/models/` |
+| fixture / RAG / engine+Base | `app/data/` |
 | LangGraph / @tool | `app/agents/` |
-| MCP | `app/mcp/` |
+| MCP（client / stdio server / 自曝 MCP） | `app/mcp/` |
 | CLI | `app/cli/` |
 | 评测逻辑 | `app/eval/` |
 
 - **新功能只进 `app/`**；`agent/` 仅 shim（`from app… import`），禁止新增业务实现。
-- **依赖方向**：`api → services → agents|data|mcp`；`cli` 同理；勿让 `data` 依赖 `api`。
+- `projects/` 是第三方历史快照（git subtree 引入），门禁豁免，勿加主线业务。
+- **依赖方向**：`api → services → agents|data|mcp|models`；`cli` 同理；勿让 `data` 依赖 `api`。
 - **导入**：优先 `from app.…`；文档命令优先 `python -m app.cli.demo` / `uvicorn app.main:app`。
 - **测试**：`tests/test_<area>.py`；假模型 `tests/fakes.py`。
 - **提交前**：`poetry run python scripts/check_layout.py`。

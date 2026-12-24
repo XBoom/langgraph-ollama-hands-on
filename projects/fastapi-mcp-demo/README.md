@@ -11,19 +11,33 @@
 `git log --oneline 910faa7^1..910faa7^2`（或 `git log --oneline bc527b4 --not 2f40081`），
 可见 DEMO 的 `bc527b4` / `4ff50f2` 等 9 个原始提交。
 
+### 阶段二之后：本目录只是「参考快照」
+
+主线能力已统一到 APP 自己的分层，**本目录不再是可以直接跑的子系统**：
+
+- shopping-list 能力已迁到 APP：`app/models/shopping.py`、`app/schemas/shopping.py`、
+  `app/services/shopping.py`、`app/api/v1/shopping_lists.py`、`app/data/db.py`；
+- APP 自己被 fastapi-mcp 暴露成 MCP Server（`app/mcp/expose.py`，挂 `/mcp`），
+  APP 自己的 Agent 再经 SSE 消费它（`app/mcp/client.py` 的 `self` server）→ 闭环；
+- **不要在本仓跑 `uv sync`**：本目录的 `pyproject.toml` / `uv.lock` 只是原始 DEMO 的历史快照，
+  依赖真源是 APP 根 `poetry.toml` + `poetry.lock`（双锁并存结论见
+  [docs/合并fastapi-mcp-demo.md](../../docs/合并fastapi-mcp-demo.md)）；
+- 本目录下的运行时数据文件（`shopping_list.db`、`server/shopping_list.db`）已从版本库移除
+  并 gitignore；目录内的 `server/` 只作为「原始实现参考」，不要往里加业务。
+
+### 阶段一（历史合入）时做的适配
+
 - **依赖以 APP 根目录为准**：安装与版本一律看 APP 根 `pyproject.toml` + `poetry.lock`。
-  本目录下的 `pyproject.toml` / `uv.lock` **仅作为原始 DEMO 的历史记录保留，不再用于安装**
-  （双锁并存结论见 APP 仓 `docs/` 说明）。
 - **API 已适配到 LangChain 1.x**：Agent 创建由旧的
   `langgraph.prebuilt.create_react_agent(llm, tools, prompt=...)`
   改为 `langchain.agents.create_agent(llm, tools, system_prompt=...)`；
   Gradio 6 移除了 `type="messages"`（现为默认且唯一模式），故 chatbot 里删掉该参数。
   其余行为（prompt、MCP SSE 连接 `http://localhost:8000/mcp`）保持不变。
-- **在 APP 仓中运行**（以 APP 根目录为工作目录）：
+- **在 APP 仓中跑原始 DEMO（仅供对照）**（以 APP 根目录为工作目录）：
 
   ```bash
   poetry install
-  cp projects/fastapi-mcp-demo/.env.example projects/fastapi-mcp-demo/.env  # 填入占位符→真实 key（.env 不入库）
+  cp projects/fastapi-mcp-demo/.env.example projects/fastapi-mcp-demo/.env  # 填占位符→真实 key（.env 不入库）
   poetry run uvicorn server.main:app --port 8000 --app-dir projects/fastapi-mcp-demo
   poetry run python projects/fastapi-mcp-demo/chatbot.py
   ```
