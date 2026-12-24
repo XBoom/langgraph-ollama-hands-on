@@ -30,6 +30,7 @@ ALLOWED_APP_DIRS = {
     "schemas",
     "services",
     "data",
+    "models",
     "agents",
     "mcp",
     "cli",

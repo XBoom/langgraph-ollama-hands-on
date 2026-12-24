@@ -35,6 +35,19 @@ class Settings(BaseSettings):
 
     api_prefix: str = "/api/v1"
 
+    # ── 购物清单（shopping-list）数据层 ──────────────────────────────
+    # 独立数据目录：库文件不进版本库（见 .gitignore 的 data/*.db）。
+    shopping_db_path: Path = Field(
+        default_factory=lambda: REPO_ROOT / "data" / "shopping.db"
+    )
+
+    # ── MCP 闭环：APP 自己暴露成 MCP Server，Agent 再经 SSE 消费它 ──
+    # 暴露开关与挂载路径（装配见 app/mcp/expose.py）。
+    mcp_expose_enabled: bool = True
+    mcp_mount_path: str = "/mcp"
+    # Agent 侧消费地址：APP 自己的 MCP 端点（SSE 传输）。
+    self_mcp_url: str = "http://127.0.0.1:8000/mcp"
+
 
 @lru_cache
 def get_settings() -> Settings:

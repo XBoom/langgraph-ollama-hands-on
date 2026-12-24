@@ -225,3 +225,33 @@ def build_default_agent(trace_path: str | None = None):
     )
     path = trace_path or str(DEFAULT_TRACE_PATH)
     return build_agent(llm=llm, checkpointer=True, trace_path=path, summarizer=llm)
+
+
+async def build_agent_with_self_mcp(
+    *,
+    llm: Any,
+    checkpointer: bool = True,
+    trace_path: str | None = None,
+    prompt: str = DEFAULT_SYSTEM_PROMPT,
+    **kwargs: Any,
+):
+    """闭环用：本地 @tool + APP 自己 /mcp（SSE）暴露出来的购物清单工具。
+
+    链路：Agent → MCP client(SSE) → APP 自己的 /mcp（fastapi-mcp）→ 自己的 REST 路由。
+
+    前提：APP 已经在跑，且 `settings.self_mcp_url` 指到它（默认
+    http://127.0.0.1:8000/mcp）。默认 Agent（build_default_agent）**不**挂这批工具，
+    以免没起服务时影响既有 /chat 行为。
+    """
+    from app.mcp.client import discover_self_mcp_tools
+
+    remote_tools = await discover_self_mcp_tools()
+    tools = [*get_tools(), *remote_tools]
+    return build_agent(
+        llm=llm,
+        tools=tools,
+        checkpointer=checkpointer,
+        trace_path=trace_path,
+        prompt=prompt,
+        **kwargs,
+    )

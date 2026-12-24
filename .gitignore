@@ -21,3 +21,9 @@ htmlcov/
 traces/
 # RAG 可选持久化向量 JSON（InMemoryVectorStore.dump）
 rag_store/
+# 本地运行时数据（shopping-list 的 SQLite 库等）：独立数据目录，不入库
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
