@@ -5,10 +5,10 @@ from sqlalchemy.ext.declarative import declarative_base
 
 load_dotenv()
 
-# Database URL - defaults to SQLite for development
+# 数据库 URL —— 开发环境默认使用 SQLite
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///./shopping_list.db")
 
-# Create engine
+# 创建引擎
 async_engine = create_async_engine(
     DATABASE_URL,
     connect_args={"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {},
@@ -16,13 +16,13 @@ async_engine = create_async_engine(
     pool_recycle=3600,
 )
 
-# Create SessionLocal class
+# 创建 SessionLocal 类
 AsyncSessionLocal = async_sessionmaker(bind=async_engine, autocommit=False, autoflush=False, expire_on_commit=False)
 
-# Create Base class
+# 创建 Base 类
 Base = declarative_base()
 
-# Dependency to get database session
+# 获取数据库会话的依赖项
 async def get_db():
     async with AsyncSessionLocal() as session:
         try:

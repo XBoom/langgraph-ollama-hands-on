@@ -2,21 +2,32 @@ import os
 import uuid
 from dotenv import load_dotenv
 import asyncio
-from langchain.chat_models import init_chat_model
+from langchain_openai import ChatOpenAI
 from langchain_mcp_adapters.client import MultiServerMCPClient
 from langgraph.prebuilt import create_react_agent
 import gradio as gr
 
 load_dotenv()
 
-if not os.getenv("OPENAI_API_KEY"):
-    raise ValueError("Must provide OPENAI_API_KEY environment variable")
+if not os.getenv("LLM_API_KEY"):
+    raise ValueError("Must provide LLM_API_KEY environment variable")
 
 
-llm = init_chat_model(model="gpt-4.1-mini", model_provider="openai")
+# 通过 OpenAI 兼容接口调用 LLM；服务商、模型、密钥全部由环境变量配置，
+# 换服务商只需改 .env，无需改动代码。默认指向 MiniMax（国内节点）。
+llm = ChatOpenAI(
+    model=os.getenv("LLM_MODEL", "MiniMax-M3.1-Flash"),
+    base_url=os.getenv("LLM_BASE_URL", "https://api.minimax.cn/v1"),
+    api_key=os.getenv("LLM_API_KEY"),
+)
+
+# 系统提示词：让 Agent 用中文、通过 ShoppingList 工具管理购物清单
+SYSTEM_PROMPT = """
+你是一个友好的购物清单助手。请通过 ShoppingList 工具帮用户管理购物清单，并用中文回答。
+"""
 
 async def chatbot():
-    """Create a LangGraph React agent with tools."""
+    """创建一个带有工具的 LangGraph ReAct Agent。"""
     mcp_client = MultiServerMCPClient(
         {
             "ShoppingList": {
@@ -26,43 +37,41 @@ async def chatbot():
         }
     )
     tools = await mcp_client.get_tools()
-    prompt = """
-    You're a helpful assistant that let's users manage their shopping list using the ShoppingList tool.
-    """
+    prompt = SYSTEM_PROMPT
     
-    # Create the React agent
+    # 创建 ReAct Agent
     agent = create_react_agent(llm, tools, prompt=prompt)
     thread_id = str(uuid.uuid4())
     config = {"configurable": {"thread_id": thread_id}}
     
 
     async def chat_with_agent(message, history):
-        """Chat function that interfaces with the LangGraph agent."""
+        """与 LangGraph Agent 交互的聊天函数。"""
         
-        # Prepare the input for the agent
+        # 准备传给 Agent 的输入
         agent_input = {
             "messages": history + [{"role": "user", "content": message}]
         }
         
-        # Run the agent
+        # 运行 Agent
         result = await agent.ainvoke(agent_input, config)
         
         agent_response = result["messages"][-1].content
         return agent_response
 
-    """Create and return the Gradio chat interface."""
-    # Create the chat interface
+    """创建并返回 Gradio 聊天界面。"""
+    # 创建聊天界面
     chat_interface = gr.ChatInterface(
         fn=chat_with_agent,
-        title="🤖 Shopping List Agent",
-        description="Chat with an AI agent that can manage your shopping list.",
+        title="🤖 购物清单助手",
+        description="和一个能帮你管理购物清单的 AI 助手聊天。",
         examples=[
-            "I need to buy a watermelon",
-            "What's in my shopping list?",
-            "Let's add spaghetti and tomato sauce",
-            "I just bought the watermelon",
-            "Remove the tomato sauce",
-            "I need an extra spaghetti",
+            "我需要买一个西瓜",
+            "我的购物清单里有什么？",
+            "帮我加上意大利面和番茄酱",
+            "我刚买了西瓜",
+            "把番茄酱去掉",
+            "我还想再要一份意大利面",
         ],
         type="messages", 
     )

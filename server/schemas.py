@@ -2,7 +2,7 @@ from typing import Optional, List
 from datetime import datetime
 from pydantic import BaseModel, Field
 
-# Shopping List Schemas
+# 购物清单相关的 Schema
 class ShoppingListBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255, description="Name of the shopping list")
     description: Optional[str] = Field(None, description="Optional description of the shopping list")
@@ -22,7 +22,7 @@ class ShoppingListResponse(ShoppingListBase):
     class Config:
         from_attributes = True
 
-# Shopping Item Schemas
+# 购物条目相关的 Schema
 class ShoppingItemBase(BaseModel):
     name: str = Field(..., min_length=1, max_length=255, description="Name of the item")
     quantity: int = Field(1, ge=1, description="Quantity of the item")
@@ -49,7 +49,7 @@ class ShoppingItemResponse(ShoppingItemBase):
     class Config:
         from_attributes = True
 
-# Combined Response Schemas
+# 组合型响应 Schema
 class ShoppingListWithItems(ShoppingListResponse):
     items: List[ShoppingItemResponse] = []
     

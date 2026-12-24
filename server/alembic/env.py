@@ -5,41 +5,36 @@ from sqlalchemy import pool
 
 from alembic import context
 
-# Import your models here
+# 在此处导入你的模型
 from models import Base
 from database import DATABASE_URL
 
-# this is the Alembic Config object, which provides
-# access to the values within the .ini file in use.
+# 这是 Alembic Config 对象，它提供对 .ini 文件中各值的访问。
 config = context.config
 
-# Interpret the config file for Python logging.
-# This line sets up loggers basically.
+# 解释配置文件以进行 Python 日志记录。
+# 这一行基本上会配置日志记录器。
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-# add your model's MetaData object here
-# for 'autogenerate' support
+# 在此处添加模型的 MetaData 对象，
+# 以供 'autogenerate' 支持使用
 target_metadata = Base.metadata
 
-# other values from the config, defined by the needs of env.py,
-# can be acquired:
+# 其他值可以从 config 中获取，其定义需求见 env.py：
 # my_important_option = config.get_main_option("my_important_option")
-# ... etc.
+# ... 等等。
 
 def get_url():
     return DATABASE_URL
 
 def run_migrations_offline() -> None:
-    """Run migrations in 'offline' mode.
+    """以“离线”模式运行迁移。
 
-    This configures the context with just a URL
-    and not an Engine, though an Engine is acceptable
-    here as well.  By skipping the Engine creation
-    we don't even need a DBAPI to be available.
+    此配置仅使用 URL 来配置 context，不创建 Engine（虽然也可以传 Engine）。
+    由于跳过了 Engine 的创建，我们甚至不需要可用的 DBAPI。
 
-    Calls to context.execute() here emit the given string to the
-    script output.
+    调用 context.execute() 会把给定的字符串原样输出到脚本输出中。
 
     """
     url = get_url()
@@ -55,10 +50,10 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
-    """Run migrations in 'online' mode.
+    """以“在线”模式运行迁移。
 
-    In this scenario we need to create an Engine
-    and associate a connection with the context.
+    在这种场景下，我们需要创建一个 Engine，
+    并把一个连接关联到 context 上。
 
     """
     configuration = config.get_section(config.config_ini_section)

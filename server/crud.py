@@ -4,7 +4,7 @@ from typing import List, Optional
 from .models import ShoppingList, ShoppingItem
 from .schemas import ShoppingListCreate, ShoppingListUpdate, ShoppingItemCreate, ShoppingItemUpdate
 
-# Shopping List CRUD operations
+# 购物清单的 CRUD 操作
 async def create_shopping_list(db: AsyncSession, shopping_list: ShoppingListCreate) -> ShoppingList:
     db_shopping_list = ShoppingList(**shopping_list.model_dump())
     db.add(db_shopping_list)
@@ -43,7 +43,7 @@ async def delete_shopping_list(db: AsyncSession, shopping_list_id: int) -> bool:
         return True
     return False
 
-# Shopping Item CRUD operations
+# 购物条目的 CRUD 操作
 async def create_shopping_item(db: AsyncSession, shopping_item: ShoppingItemCreate) -> ShoppingItem:
     db_shopping_item = ShoppingItem(**shopping_item.model_dump())
     db.add(db_shopping_item)

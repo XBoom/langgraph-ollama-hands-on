@@ -16,7 +16,7 @@ class ShoppingList(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=func.now(), onupdate=func.now())
     
-    # Relationship to items
+    # 与条目的关系
     items: Mapped[list["ShoppingItem"]] = relationship("ShoppingItem", back_populates="shopping_list", cascade="all, delete-orphan", lazy="selectin")
 
 class ShoppingItem(Base):
@@ -25,12 +25,12 @@ class ShoppingItem(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     name: Mapped[str] = mapped_column(String(255))
     quantity: Mapped[int] = mapped_column(Integer, default=1)
-    unit: Mapped[Optional[str]] = mapped_column(String(50))  # e.g., "kg", "pieces", "bottles"
+    unit: Mapped[Optional[str]] = mapped_column(String(50))  # 例如："kg"（千克）、"pieces"（件）、"bottles"（瓶）
     notes: Mapped[Optional[str]] = mapped_column(Text)
     is_completed: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=func.now(), onupdate=func.now())
     
-    # Foreign key to shopping list
+    # 指向购物清单的外键
     shopping_list_id: Mapped[int] = mapped_column(Integer, ForeignKey("shopping_lists.id"))
     shopping_list: Mapped[ShoppingList] = relationship("ShoppingList", back_populates="items") 
