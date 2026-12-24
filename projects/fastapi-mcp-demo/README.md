@@ -4,6 +4,35 @@
 
 [![Watch the video](docs/langgraph-fastapi-mcp-server-demo.jpg)](https://davidkiss.github.io/langgraph-fastapi-mcp-server-demo/docs/langgraph-fastapi-mcp-server-demo.mp4)
 
+## ⚠️ 已并入 APP 仓（langgraph-ollama-hands-on）
+
+本目录自 2026-12-24 起以 **git subtree** 方式并入 APP 仓的 `projects/fastapi-mcp-demo/`，
+**上游历史完整保留**（未 flatten）：可在 APP 仓追溯
+`git log --oneline 910faa7^1..910faa7^2`（或 `git log --oneline bc527b4 --not 2f40081`），
+可见 DEMO 的 `bc527b4` / `4ff50f2` 等 9 个原始提交。
+
+- **依赖以 APP 根目录为准**：安装与版本一律看 APP 根 `pyproject.toml` + `poetry.lock`。
+  本目录下的 `pyproject.toml` / `uv.lock` **仅作为原始 DEMO 的历史记录保留，不再用于安装**
+  （双锁并存结论见 APP 仓 `docs/` 说明）。
+- **API 已适配到 LangChain 1.x**：Agent 创建由旧的
+  `langgraph.prebuilt.create_react_agent(llm, tools, prompt=...)`
+  改为 `langchain.agents.create_agent(llm, tools, system_prompt=...)`；
+  Gradio 6 移除了 `type="messages"`（现为默认且唯一模式），故 chatbot 里删掉该参数。
+  其余行为（prompt、MCP SSE 连接 `http://localhost:8000/mcp`）保持不变。
+- **在 APP 仓中运行**（以 APP 根目录为工作目录）：
+
+  ```bash
+  poetry install
+  cp projects/fastapi-mcp-demo/.env.example projects/fastapi-mcp-demo/.env  # 填入占位符→真实 key（.env 不入库）
+  poetry run uvicorn server.main:app --port 8000 --app-dir projects/fastapi-mcp-demo
+  poetry run python projects/fastapi-mcp-demo/chatbot.py
+  ```
+
+- **门禁豁免**：`projects/` 已在 APP 的 `scripts/check_layout.py` 中显式豁免（第三方子树，
+  自带布局与依赖声明，本仓 `app/` 规则不适用）。
+
+> 下面以下内容是 **原始独立 DEMO 仓** 的说明（`uv sync` 等），保留作对照参考。
+
 ## 技术栈
 
 - **[FastAPI](https://fastapi.tiangolo.com/)**：一个现代、快速（高性能）的 Python 3 Web 框架，用于构建 API

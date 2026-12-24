@@ -42,8 +42,12 @@ app/
   cli/                    # demo / mcp_demo / rag_demo / eval_run
   eval/                   # 黄金集
 agent/                    # 兼容 shim → app.*（勿写新业务）
+projects/fastapi-mcp-demo/  # 第三方子树（git subtree 引入的购物清单 MCP Demo），依赖以根 pyproject.toml 为准
 docs/  tests/  traces/  rag_store/
 ```
+
+> `projects/` 是外部项目快照，`scripts/check_layout.py` 已显式豁免；
+> 详见 [docs/合并fastapi-mcp-demo.md](./docs/合并fastapi-mcp-demo.md)。
 
 ---
 

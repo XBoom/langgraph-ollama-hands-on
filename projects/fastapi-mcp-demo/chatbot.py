@@ -4,7 +4,9 @@ from dotenv import load_dotenv
 import asyncio
 from langchain_openai import ChatOpenAI
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langgraph.prebuilt import create_react_agent
+# LangChain 1.x 入口：旧的 langgraph.prebuilt.create_react_agent 已弃用，
+# 统一改用 from langchain.agents import create_agent（prompt → system_prompt）。
+from langchain.agents import create_agent
 import gradio as gr
 
 load_dotenv()
@@ -39,8 +41,8 @@ async def chatbot():
     tools = await mcp_client.get_tools()
     prompt = SYSTEM_PROMPT
     
-    # 创建 ReAct Agent
-    agent = create_react_agent(llm, tools, prompt=prompt)
+    # 创建 ReAct Agent（LangChain 1.x：system_prompt 取代旧的 prompt 参数）
+    agent = create_agent(llm, tools, system_prompt=prompt)
     thread_id = str(uuid.uuid4())
     config = {"configurable": {"thread_id": thread_id}}
     
@@ -73,7 +75,9 @@ async def chatbot():
             "把番茄酱去掉",
             "我还想再要一份意大利面",
         ],
-        type="messages", 
+        # Gradio 6 移除了 type="messages"：ChatInterface 现在只支持 openai 风格消息，
+        # fn(message, history) 的 history 仍是 [{"role": ..., "content": ...}, ...]，
+        # 与旧版 type="messages" 语义一致，故这里直接删掉该参数。
     )
     chat_interface.launch()
 

@@ -8,7 +8,8 @@ load_dotenv()
 
 from langchain_openai import ChatOpenAI
 from langchain_mcp_adapters.client import MultiServerMCPClient
-from langgraph.prebuilt import create_react_agent
+# LangChain 1.x 入口（旧的 langgraph.prebuilt.create_react_agent 已弃用）
+from langchain.agents import create_agent
 
 from chatbot import SYSTEM_PROMPT
 
@@ -31,7 +32,7 @@ async def main() -> None:
         api_key=os.getenv("LLM_API_KEY"),
         temperature=0.1,
     )
-    agent = create_react_agent(llm, tools, prompt=SYSTEM_PROMPT)
+    agent = create_agent(llm, tools, system_prompt=SYSTEM_PROMPT)
 
     query = "帮我买一个西瓜和两瓶牛奶，放进购物清单"
     print(f"[2] 调用 Agent: {query}")
