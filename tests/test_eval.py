@@ -2,7 +2,7 @@
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from agent.eval import (
+from app.eval.cases import (
     EvalCase,
     check_deterministic,
     llm_judge,

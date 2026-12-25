@@ -14,8 +14,8 @@ import pytest
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langchain_core.tools import tool
 
-from agent.graph import TraceHook, build_agent, compose_system_prompt, format_tools_for_prompt
-from agent.tools import calculator, get_weather
+from app.agents.graph import TraceHook, build_agent, compose_system_prompt, format_tools_for_prompt
+from app.agents.tools import calculator, get_weather
 
 
 # ---------------------------------------------------------------------------
@@ -199,7 +199,7 @@ def test_system_prompt_lists_tools_dynamically():
 
 def test_local_tools_auto_registered():
     """tools.py 里用 @tool 定义的工具应进入 get_tools，无需维护全局列表。"""
-    from agent.tools import get_tools
+    from app.agents.tools import get_tools
 
     names = {t.name for t in get_tools()}
     assert {"calculator", "get_weather"} <= names
@@ -212,7 +212,7 @@ def test_local_tools_auto_registered():
 
 @pytest.mark.integration
 def test_real_ollama_end_to_end():
-    from agent.graph import build_default_agent
+    from app.agents.graph import build_default_agent
 
     agent = build_default_agent()
     cfg = {"configurable": {"thread_id": "integration"}}

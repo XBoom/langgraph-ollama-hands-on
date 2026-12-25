@@ -1,0 +1,19 @@
+# Python 生成的文件
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# 虚拟环境
+.venv
+
+# uv 本地缓存（沙箱内无法写 ~/.cache/uv）
+.uv-cache/
+
+# 环境变量文件
+.env
+
+# VS Code 文件
+.vscode/

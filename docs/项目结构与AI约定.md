@@ -15,98 +15,98 @@
 | **目录边界** | 减少乱放文件 | 仍可硬塞 |
 | **门禁脚本 / 测试** | 违例失败 | 要写进习惯与 CI |
 
-结论：**规则（给模型）+ 结构（给落点）+ 门禁（给机器）** 三层一起，才接近「始终按规则执行」。
+结论：**规则（给模型）+ 结构（给落点）+ 门禁（给机器）** 三层一起。
 
 ---
 
-## 2. 本仓目标目录（渐进，不一次大爆炸）
+## 2. 本仓目标目录（标准 FastAPI 分层）
 
 ```text
 langgraph-ollama-hands-on/
-├── AGENTS.md                 # 本仓 AI/人入口
-├── .cursor/rules/            # Cursor 强制上下文
-├── scripts/check_layout.py   # 布局门禁
-├── agent/                    # 运行时包（过渡期扁平 + 目标分包）
-│   ├── core/                 # 目标：graph / middleware
-│   ├── tools/                # 目标：registry + 本地工具
-│   ├── mcp/                  # 目标：server/client/demo
-│   ├── rag/                  # 目标：检索 + rag_data
-│   ├── eval/                 # 目标：黄金集 + run
-│   └── cli/                  # 目标：demo / mcp_demo / rag_demo
-├── docs/                     # 对照说明（非独立公众号文）
+├── AGENTS.md
+├── .cursor/rules/
+├── scripts/check_layout.py
+├── app/                         # ★ 唯一业务包
+│   ├── main.py                  # FastAPI 工厂 / ASGI 入口（同时挂 /mcp）
+│   ├── api/                     # 路由层（HTTP）
+│   │   ├── deps.py
+│   │   └── v1/                  # health / chat / shopping_lists …
+│   ├── core/                    # 配置、跨层基础设施
+│   │   └── config.py            # Settings（pydantic-settings）
+│   ├── schemas/                 # 请求/响应 Pydantic 模型
+│   ├── services/                # 服务层（编排 Agent / 用例 / shopping 业务）
+│   ├── models/                  # SQLAlchemy 2.0 ORM 模型（表结构）
+│   ├── data/                    # 数据层（db.py 基础设施 / fixture / 语料 / RAG store）
+│   │   ├── db.py                # async engine + sessionmaker + Base + get_db
+│   │   ├── weather.py
+│   │   ├── policy.py
+│   │   └── rag/corpus/
+│   ├── agents/                  # LangGraph 图 + 本地 @tool
+│   ├── mcp/                     # MCP client + stdio servers + expose.py（自曝 MCP）
+│   ├── cli/                     # 人机入口（demo / mcp / rag / eval）
+│   └── eval/                    # 黄金集与 runner 逻辑
+├── agent/                       # 仅兼容 shim → 转发到 app.*（勿长业务）
+├── projects/                    # 第三方子树快照（git subtree），门禁显式豁免
+├── docs/
 ├── tests/
-├── traces/                   # gitignore
-└── rag_store/                # gitignore
+├── data/                        # 运行时 SQLite（shopping.db），gitignore
+├── traces/                      # gitignore
+└── rag_store/                   # gitignore
 ```
 
-**过渡策略**：现有 `agent/*.py` 可继续演进；**新增**文件优先进目标子包。拆包时用再导出保住 `python -m agent.*` 命令。
+### 职责边界（依赖方向）
 
-### 职责边界
+```text
+api → services → agents / data / mcp / models
+cli → services / agents / mcp / data / eval
+schemas ← api / services
+models ← data.db.Base（只放表结构，不写业务）
+core ← 各层（配置）
+```
 
 | 包 | 可以 | 不可以 |
 |---|---|---|
-| tools | `@tool`、注册表、fixture | 起 MCP 进程、建向量库 |
-| mcp | list/call、stdio/HTTP server | 复制政策长文第二真相 |
-| rag | 切块、向量、retrieve tool | 替代 MCP 协议课 |
-| eval | 断言与黄金集 | 改生产 graph 默认行为「顺便」大改 |
-| cli | 人机入口 | 藏业务逻辑（逻辑下沉到上列包） |
+| api | 路由、依赖注入、HTTP 状态码 | 直接拼 LangGraph、复制 fixture |
+| services | 用例编排、调 agent/data | 定义 FastAPI Router |
+| agents | create_agent、middleware、@tool | 起 HTTP、复制政策长文 |
+| data | fixture、语料、向量库、engine/Base | 暴露 HTTP、藏业务编排 |
+| models | 表结构（SQLAlchemy 2.0） | 写业务逻辑、直接碰 HTTP |
+| mcp | list/call、stdio server、自曝 MCP | 第二套天气/政策真相 |
+| eval | 断言与黄金集 | 顺便大改默认 graph 行为 |
+| cli | 人机入口 | 藏业务逻辑（下沉到 services/agents） |
+| agent/ | **仅**兼容 re-export | 新增真实实现 |
+| projects/ | 第三方历史快照 | 往里加主线业务 |
 
 ---
 
-## 3. AI 守规栈（本仓已落地）
+## 3. AI 守规栈
 
 ```text
-WorkSpace/AGENTS.md          → 工作区总路由（Git Flow、台账…）
-    ↓
-本仓 AGENTS.md               → 打开仓库先读
-    ↓
-.cursor/rules/*.mdc          → Cursor 每轮注入（always + glob）
-    ↓
-docs/项目结构与AI约定.md      → 详解与目标树
-    ↓
-scripts/check_layout.py      → 提交前/PR 可跑的硬检查
-    ↓
-pytest                       → 行为回归
+WorkSpace/AGENTS.md → 本仓 AGENTS.md → .cursor/rules → 本文件
+    → scripts/check_layout.py → pytest
 ```
 
-### 写给「下一个 Agent」的操作清单
+### 操作清单
 
 1. 读 `AGENTS.md` + 本文件 + `docs/待办.md`。  
 2. `git checkout develop && git checkout -b feature/<topic>`。  
-3. 按职责改文件；单一真相表（天气/政策）不复制。  
+3. **新代码只进 `app/`**；`agent/` 只做转发。  
 4. `poetry run python scripts/check_layout.py`  
 5. `poetry run python -m pytest -m 'not integration' -q`  
-6. 更新 docs 锚点与待办状态。  
+6. 更新 docs 锚点与待办。  
 7. 合入 `develop`；**push 交给用户**。
 
 ---
 
-## 4. 可机器校验的红线（示例）
+## 4. 门禁红线
 
-`check_layout.py` 当前检查：
-
-- 仓库根目录不得新增业务 `*.py`（除已允许的极少入口若有）。  
-- `agent/` 根目录文件名须在**允许清单**内（防止无限平铺）；新模块应进子包。  
-- 禁止提交路径命中 `traces/`、`rag_store/`、`.venv/`（由 gitignore 配合）。
-
-以后可加：ruff、import-linter（包依赖单向）、CI workflow——需要时再加，避免学习仓过重。
+- 仓库根不得新增业务 `*.py`。  
+- `app/` 根仅 `main.py` + `__init__.py`；一层目录须在 allowlist。  
+- 必须存在 `app/{api,core,schemas,services,data,agents}/`。  
+- `agent/` 不得再长新业务模块或子包。
 
 ---
 
-## 5. 和「不断写代码」的关系
+## 5. 相关待办
 
-| 风险 | 对策 |
-|---|---|
-| 会话失忆 | Rules `alwaysApply` + AGENTS 短入口 |
-| 文件乱丢 | 目标树 + allowlist 门禁 |
-| 复制第二真相 | 规则写死 fixture 路径 |
-| 文档与代码分叉 | 「改行为必改 docs 锚点」写进 always 规则 |
-| 范围膨胀 | 待办优先级；一次一个 feature 分支 |
-
-**结构优化 ≠ 立刻微内核拆完**；先钉规则与门禁，再按待办 `layout-split-*` 渐进搬家。
-
----
-
-## 6. 相关待办
-
-见 [待办.md](./待办.md) 中 `layout-*` / `ai-guard-*` 条目。
+见 [待办.md](./待办.md) 中 `fastapi-layout` / `layout-*` 条目。
