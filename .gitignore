@@ -22,7 +22,9 @@ traces/
 # RAG 可选持久化向量 JSON（InMemoryVectorStore.dump）
 rag_store/
 # 本地运行时数据（shopping-list 的 SQLite 库等）：独立数据目录，不入库
-data/
+# 必须根锚定（/data/）：不带前导斜杠的 data/ 会匹配任意层级的 data 目录，
+# 曾把源码目录 app/data/（含 app/data/db.py）一起忽略，导致合入 develop 后起不来。
+/data/
 *.db
 *.db-journal
 *.db-wal
